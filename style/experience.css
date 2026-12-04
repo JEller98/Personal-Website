@@ -41,6 +41,21 @@
     margin: 4px 0;
 }
 
+/* secondary link to a team contribution; sits on its own line under the role, kept quiet so it doesn't compete with the employer */
+.team-link {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 0.85rem;
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+}
+
+.team-link:hover,
+.team-link:focus-visible {
+    opacity: 1;
+    text-decoration: underline;
+}
+
 /* grc logo min 97 px, per their site */
 .job img[src*="GRC_Logo"] {
     min-width: 100px;
