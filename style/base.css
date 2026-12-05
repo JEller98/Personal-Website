@@ -250,6 +250,8 @@ footer img {
 
 /* scroll to top */
 #top-arrow {
+    z-index: 900;
+
     /* sticky */
     position: fixed;
     bottom: 24px;
