@@ -7,3 +7,5 @@
 2) TypeScript migration?
 3) Look into more responsive styling; test with smaller screens
 
+Huy insights:
+Explain the work projects on the site too.
