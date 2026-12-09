@@ -41,18 +41,15 @@
     margin: 4px 0;
 }
 
-/* secondary link to a team contribution; sits on its own line under the role, kept quiet so it doesn't compete with the employer */
+/* secondary link to a team contribution; sits on its own line under the role, kept quiet with a smaller size so it doesn't compete with the employer (not opacity, which drops dark-mode contrast below 4.5:1) */
 .team-link {
     display: inline-block;
     margin-top: 2px;
     font-size: 0.85rem;
-    opacity: 0.85;
-    transition: opacity 0.2s ease;
 }
 
 .team-link:hover,
 .team-link:focus-visible {
-    opacity: 1;
     text-decoration: underline;
 }
 
@@ -65,6 +62,12 @@
 /* container for tech logos */
 #tools .tech-logos {
     padding: 16px 0;
+}
+
+/* base logo size, so no device can fall through to the SVGs' built-in sizes (some are over 2000px wide); mouse users get 50px from alternative.css */
+#tools .tech-logos img {
+    width: 64px;
+    height: auto;
 }
 
 .logo-row {
