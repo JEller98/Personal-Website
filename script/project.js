@@ -112,7 +112,7 @@ function openModal() {
     trapFocus();
 }
 
-//and vice versa
+
 function closeModal() {
     if (focusTrapController) {
         focusTrapController.abort();
