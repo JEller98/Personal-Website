@@ -3,6 +3,7 @@
         "website": {
             "title": "Personal Website",
             "image": "img/project_imgs/modal_imgs/website.jpg",
+            "alt": "The top of this site, with my name and title over a photo of a walkway",
             "description": "The very website you're looking at! I kept it simple on purpose, with no frameworks and every project's details pulled from a single JSON file. A lot of the work went into accessibility, so the whole site can be navigated by keyboard and plays nice with screen readers. Hope you like it!",
             "tools": [
                 {"img": "img/tech_logos/html.svg", "alt": "HTML"},
@@ -15,6 +16,7 @@
         "grcnn": {
             "title": "Green River College Nursing Nucleus",
             "image": "img/project_imgs/modal_imgs/grcnn.jpg",
+            "alt": "The Nursing Nucleus home page, with a welcome banner over a photo of nursing students in a simulation lab",
             "description": "I partnered up with a few classmates during my junior year of college to make a tool that centralizes resources and documents for students in Green River's Nursing program. We worked on it over the span of a quarter (or about 5 sprints), and learned a lot about making something for a non-technical audience and working as part of a team. When our time on it was up, we handed the site off to senior students to finish as their capstone project.",
             "tools": [
                 {"img": "img/tech_logos/html.svg", "alt": "HTML"},
@@ -27,6 +29,7 @@
         "library_project": {
             "title": "Holman Library Data Dashboard",
             "image": "img/project_imgs/modal_imgs/dashboard.jpg",
+            "alt": "The dashboard's main page, with pie charts of the librarians' training sessions and filters along the left side",
             "description": "This was the capstone project for my Associate's degree. My team met with one of Green River's librarians and built a dashboard that pulled from an existing Google Form, so the librarians could track metrics for the substitute teaching program they take part in. I helped clean up data from an old Excel spreadsheet and hook everything up. It's more data-heavy than my other projects, since my Associate's was in Data Analytics & Software Development. A few months later, we found out the library had started using a lightly modified version of it!",
             "tools": [
                 {"img": "img/tech_logos/excel.svg", "alt": "Microsoft Excel"},
@@ -40,7 +43,7 @@
             "description": "This is a college project that I decided to give a fresh coat of paint; it's meant to mock a storefront where users can purchase hoverboards (less like the ones with wheels that exist in the real world, more like \"skateboard-shaped board that shoots pressurized air out the bottom to actually hover\"). It's a SPA that enables CRUD operations with a containerized PostgreSQL database. It runs React.js on the front-end, Express.js on the back-end, can be deployed as a Docker image, and is hosted on an AWS EC2 instance. Click the link below to check it out, or look at the technical docs in the repo!",
             "tools": [
                 {"img": "img/tech_logos/react.svg", "alt": "React.js"},
-                {"img": "img/tech_logos/express.svg", "alt": "Express.js"},
+                {"img": "img/tech_logos/express.svg", "alt": "Express.js", "class": "invertible"},
                 {"img": "img/tech_logos/sql.svg", "alt": "PostgreSQL"},
                 {"img": "img/tech_logos/git.svg", "alt": "Git"},
                 {"img": "img/tech_logos/docker.svg", "alt": "Docker"},
@@ -52,10 +55,11 @@
         "photo_site": {
             "title": "Photography Portfolio Site",
             "image": "img/project_imgs/modal_imgs/photosite.jpg",
+            "alt": "The site's home page, with Kassandra's name and title over a black-and-white photo of a flower in an open book",
             "description": "I built this for my sister after learning she was paying close to $250 a year for a site that was, in her words, four years out of date and unfinished. These days it costs her about $20 a year. Since it launched, a lot of work on it has gone into making it easy to maintain. A security audit runs twice a week, and a watchdog service emails me if the audit fails. It also emails me if the audit doesn't run at all, since otherwise a dead audit would look exactly like a passing one. Every change runs through just over 250 tests, including accessibility checks against WCAG 2.1 AA, and when they all pass, a pull request opens itself. I also wrote a runbook for whoever maintains the site in the future (probably still me).",
             "tools": [
                 {"img": "img/tech_logos/react.svg", "alt": "React.js"},
-                {"img": "img/tech_logos/react-router.svg", "alt": "React Router"},
+                {"img": "img/tech_logos/react-router.svg", "imgDark": "img/tech_logos/react-router-dark.svg", "alt": "React Router"},
                 {"img": "img/tech_logos/jestjs.svg", "alt": "Jest"},
                 {"img": "img/tech_logos/playwright.svg", "alt": "Playwright"},
                 {"img": "img/tech_logos/github-actions.svg", "alt": "GitHub Actions"},
@@ -75,7 +79,8 @@
         "habitflow": {
             "title": "HabitFlow",
             "image": "img/project_imgs/modal_imgs/habitflow.jpg",
-            "description": "So, I'd been trying to track some personal improvement metrics; things like \"Did I study Japanese today\", \"Did I practice NeetCode problems\", \"Did I remember to do my morning stretches\", things like that. I was tracking the metrics just fine, but didn't really have a visualization of the data, just a raw text file for a given day. I decided to build this while I was out at CascadiaJS 2026 to help me better visualize my progress, and the difference in motivation is night and day. It has a heatmap and a handful of charts, and the screenshot shows the sample data it ships with. You can export and import your data as JSON files, and log daily reports or create new habits right inside the app.",
+            "alt": "The HabitFlow dashboard, with today's habit check-ins at the top and an activity heatmap below",
+            "description": "So, I'd been trying to track some personal improvement metrics, things like \"Did I study Japanese today?\" or \"Did I practice NeetCode problems?\" I was tracking the metrics just fine, but didn't really have a visualization of the data, just a raw text file for a given day. I decided to build this while I was out at CascadiaJS 2026 to help me better visualize my progress, and the difference in motivation is night and day. It has a heatmap and a handful of charts, and the screenshot shows the sample data it ships with. You can export and import your data as JSON files, and log daily reports or create new habits right inside the app.",
             "tools": [
                 {"img": "img/tech_logos/html.svg", "alt": "HTML"},
                 {"img": "img/tech_logos/css.svg", "alt": "CSS"},
