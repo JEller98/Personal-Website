@@ -7,6 +7,11 @@
         transform: none;
     }
 
+    /* filter: none above also cancels the dark-mode invert from base.css, so all-black logos need it back */
+    .dark-mode #tools .tech-logos img.invertible {
+        filter: invert(1);
+    }
+
     /* touch-friendly card overlay */
     .project-overlay {
         inset: auto 0 0 0;
@@ -23,7 +28,7 @@
         z-index: 1;
     }
 
-    .project-overlay h3 {
+    .project-title {
         font-size: 1.1rem;
         margin: 0;
         text-align: center;
@@ -51,6 +56,16 @@
         padding: 1rem;
 
         flex-direction: column;
+
+        /* scroll inside the menu when it's taller than the screen (phones in landscape, 400% zoom), so the last links stay reachable */
+        box-sizing: border-box;
+        max-height: calc(100vh - 65px);
+        max-height: calc(100dvh - 65px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        /* when Tab scrolls the menu, leave room at its edges for the focused link's ring */
+        scroll-padding-block: 8px;
 
         transform: translateY(-10px);
         opacity: 0;
@@ -85,10 +100,6 @@
         max-height: 64px;
     }
 
-    #tools .tech-logos img {
-        width: 64px;
-    }
-    
     /* re-size iconography*/
     .modal-link {
         display: flex;
@@ -161,6 +172,16 @@
 
     #tools .tech-logos img:hover {
         filter: grayscale(0%) opacity(1);
+        opacity: 1;
         transform: translateY(-5px);
+    }
+
+    /* the filters above replace the dark-mode invert from base.css, so all-black logos need it added back */
+    .dark-mode #tools .tech-logos img.invertible {
+        filter: invert(1) grayscale(100%) opacity(0.85);
+    }
+
+    .dark-mode #tools .tech-logos img.invertible:hover {
+        filter: invert(1) grayscale(0%) opacity(1);
     }
 }
