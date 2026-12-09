@@ -64,7 +64,7 @@
     padding: 16px 0;
 }
 
-/* base logo size, so no device can fall through to the SVGs' built-in sizes (some are over 2000px wide); mouse users get 50px from alternative.css */
+/* base logo size; mouse users get 50px instead from alternative.css */
 #tools .tech-logos img {
     width: 64px;
     height: auto;
