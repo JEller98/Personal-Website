@@ -16,62 +16,59 @@ fetch("data/data.json")
     if (grid) {
         grid.innerHTML = "<p>Projects failed to load. Please try refreshing the page.</p>";
     }
+
+    //the cards are gone, so this hides the View More button
+    updateProjectVisibility();
 });
 
 //"View More"/"View Less" buttons for project card grid
 const moreBtn = document.getElementById("more-btn");
+const projectGrid = document.querySelector(".project-grid");
 
 let expanded = false;
 
-function cardRows(cards) {
-    const rows = [];
-    let currentRow = [];
-    let lastTop = null;
+//collapsed, the grid shows two rows of cards
+function updateProjectVisibility() {
+    const projectCards = [...projectGrid.querySelectorAll(".project-card")];
 
-    cards.forEach(card => {
-        const top = card.offsetTop;
+    //the grid is repeat(auto-fit, 300px), which the browser resolves to one track per column that fits, so counting tracks gives the column count without measuring any cards
+    const columns = getComputedStyle(projectGrid).gridTemplateColumns.split(" ").length;
+    const collapsedCount = columns * 2;
+    const needsButton = projectCards.length > collapsedCount;
+    const shouldHide = index => !expanded && index >= collapsedCount;
 
-        if (lastTop === null || Math.abs(top - lastTop) < 5) {
-            currentRow.push(card);
-        }
-        else {
-            rows.push(currentRow);
-            currentRow = [card];
-        }
-
-        lastTop = top;
-    });
-
-    if (currentRow.length) {
-        rows.push(currentRow);
+    //focus has to move off anything before it's hidden, or it drops back to the top of the page,
+    //so everything that should show is shown first, then focus moves, then everything else is hidden
+    if (needsButton) {
+        moreBtn.style.display = "block";
     }
 
-    return rows;
-}
-
-function updateProjectVisibility() {
-    requestAnimationFrame(() => {
-        const projectCards = document.querySelectorAll(".project-card");
-
-        //transform the NodeList to an array
-        const rows = cardRows([...projectCards]);
-
-        rows.forEach((row, index) => {
-            row.forEach(card => {
-                if (!expanded && index >= 2) {
-                    card.classList.add("hidden-project");
-                } else {
-                    card.classList.remove("hidden-project");
-                }
-            });
-        });
-
-        if (rows.length <= 2) {
-            moreBtn.style.display = "none";
-        } else {
-            moreBtn.style.display = "block";
+    projectCards.forEach((card, index) => {
+        if (!shouldHide(index)) {
+            card.classList.remove("hidden-project");
         }
     });
+
+    const focusedIndex = projectCards.indexOf(document.activeElement);
+
+    if (focusedIndex !== -1 && shouldHide(focusedIndex)) {
+        //a narrower window is hiding the focused card; View More sits where it was
+        moreBtn.focus();
+    }
+    else if (!needsButton && document.activeElement === moreBtn && projectCards.length) {
+        //a wider window makes View More unnecessary; the last card sits just above it
+        projectCards[projectCards.length - 1].focus();
+    }
+
+    projectCards.forEach((card, index) => {
+        if (shouldHide(index)) {
+            card.classList.add("hidden-project");
+        }
+    });
+
+    if (!needsButton) {
+        moreBtn.style.display = "none";
+    }
 }
 
 moreBtn.addEventListener("click", () => {
@@ -89,6 +86,7 @@ window.addEventListener("resize", () => {
     resizeTimer = setTimeout(updateProjectVisibility, 150);
 });
 
+//wait until the page has loaded: hiding cards or the View More button any sooner changes the page's height while Firefox is still scrolling to a link like #links, and it stops short
 window.addEventListener("load", () => {
     updateProjectVisibility();
 });
@@ -98,7 +96,8 @@ const modal = document.getElementById("project-modal");
 let lastFocused;
 let focusTrapController = null;
 
-const bgRegions = document.querySelectorAll("header, main, footer");
+//everything beside the modal at the top level of <body>: the skip link, header, main, footer, and back-to-top arrow
+const pageRegions = [...document.body.children].filter(el => el !== modal && el.tagName !== "SCRIPT");
 
 function openModal() {
     lastFocused = document.activeElement;
@@ -107,8 +106,8 @@ function openModal() {
     modal.removeAttribute("aria-hidden");
     document.body.style.overflow = "hidden";
 
-    //prevent screen readers from targeting base page elements when modal window is active
-    bgRegions.forEach(el => el.inert = true);
+    //take the rest of the page out of reach of the keyboard and screen readers while the modal window is active
+    pageRegions.forEach(el => el.inert = true);
 
     trapFocus();
 }
@@ -124,11 +123,15 @@ function closeModal() {
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
 
-    //window is closing, restore screen reader targetability
-    bgRegions.forEach(el => el.inert = false);
+    //window is closing, restore the page
+    pageRegions.forEach(el => el.inert = false);
 
-    if (lastFocused) {
+    //a resize while the modal was open (rotating a phone, say) can hide the card that opened it; View More sits where that card was
+    if (lastFocused && lastFocused.getClientRects().length) {
         lastFocused.focus();
+    }
+    else {
+        moreBtn.focus();
     }
 }
 
@@ -171,7 +174,23 @@ function initCards() {
                     img.src = tool.img;
                     img.alt = tool.alt;
                     img.title = tool.alt;
+
+                    //optional, same as on links (e.g. "invertible" for all-black logos)
+                    if (tool.class) {
+                        img.classList.add(tool.class);
+                    }
+
                     row.appendChild(img);
+
+                    //optional dark-mode file for multi-color logos that a plain invert would recolor; CSS shows whichever copy matches the theme
+                    if (tool.imgDark) {
+                        img.classList.add("light-theme-only");
+
+                        const darkImg = img.cloneNode();
+                        darkImg.src = tool.imgDark;
+                        darkImg.classList.replace("light-theme-only", "dark-theme-only");
+                        row.appendChild(darkImg);
+                    }
                 });
 
                 modalToolsContainer.appendChild(row);
@@ -194,7 +213,12 @@ function initCards() {
                         img.src = linkObj.img;
                         img.alt = linkObj.alt || "";
                         img.title = linkObj.title || "";
-                        img.classList.add(linkObj.class || "");
+
+                        //classList.add("") throws, so only add a class when the link has one
+                        if (linkObj.class) {
+                            img.classList.add(linkObj.class);
+                        }
+
                         anchorLink.appendChild(img);
                     }
                     else if (linkObj.text) {
@@ -214,30 +238,45 @@ function initCards() {
 function trapFocus() {
     focusTrapController = new AbortController();
 
-    const focusArray = modal.querySelectorAll("a[href], button, [tabindex='-1']");
-    const first = focusArray[0];
-    const last = focusArray[focusArray.length - 1];
-
-    modal.addEventListener("keydown", e => {
+    document.addEventListener("keydown", e => {
         if (e.key !== "Tab") {
             return;
         }
 
-        if (e.shiftKey) {
-            if (document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            }
+        //only what Tab can actually land on; the title's tabindex="-1" lets code focus it, but Tab skips it
+        const tabbable = [...modal.querySelectorAll("a[href], button:not([disabled])")]
+            .filter(el => el.getClientRects().length);
+
+        if (!tabbable.length) {
+            return;
         }
-        else {
-            if (document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
+
+        const first = tabbable[0];
+        const last = tabbable[tabbable.length - 1];
+        const current = document.activeElement;
+
+        //if focus has left the modal (clicking its plain text drops focus to the page body), bring it back in
+        if (!modal.contains(current)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+            return;
+        }
+
+        //wrap around at either end; this also covers starting on the title, which isn't in the list
+        const hasNext = tabbable.some(el => current.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const hasPrevious = tabbable.some(el => current.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+
+        if (e.shiftKey && !hasPrevious) {
+            e.preventDefault();
+            last.focus();
+        }
+        else if (!e.shiftKey && !hasNext) {
+            e.preventDefault();
+            first.focus();
         }
     }, { signal: focusTrapController.signal });
 
-    document.getElementById("modal-title").focus();
+    modalTitle.focus();
 }
 
 //close button listeners for modal window
