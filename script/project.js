@@ -103,6 +103,10 @@ function openModal() {
     lastFocused = document.activeElement;
 
     modal.classList.add("active");
+
+    //browsers remember how far the modal was scrolled when it last closed; reset scroll
+    modal.querySelector(".modal-content").scrollTop = 0;
+
     modal.removeAttribute("aria-hidden");
     document.body.style.overflow = "hidden";
 
@@ -155,6 +159,9 @@ function initCards() {
             }
 
             modalTitle.textContent = data.title;
+
+            //clear project image before loading new one
+            modalImage.removeAttribute("src");
             modalImage.src = data.image;
             modalImage.alt = data.alt || data.title || "Project Image";
             modalDescription.textContent = data.description;
@@ -278,6 +285,13 @@ function trapFocus() {
 
     modalTitle.focus();
 }
+
+//on very short screens (high zoom), a screenshot that arrives after the modal opens pushes the title below the bottom of the modal, so this brings the title back into view
+modalImage.addEventListener("load", () => {
+    if (document.activeElement === modalTitle) {
+        modalTitle.scrollIntoView({ block: "nearest" });
+    }
+});
 
 //close button listeners for modal window
 const closeBtn = document.querySelector(".close-btn");
