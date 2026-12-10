@@ -4,13 +4,13 @@
 #####################################
 ###################################*/
 
-/* self-hosted fonts */
+/* self-hosted fonts: Open Sans, cut down to Latin characters and compressed as WOFF2 */
 @font-face {
     font-family: 'Open Sans';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('../fonts/open-sans-400.ttf') format('truetype');
+    src: url('../fonts/open-sans-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -18,7 +18,7 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url('../fonts/open-sans-600.ttf') format('truetype');
+    src: url('../fonts/open-sans-600.woff2') format('woff2');
 }
 
 @font-face {
@@ -26,36 +26,18 @@
     font-style: normal;
     font-weight: 700;
     font-display: swap;
-    src: url('../fonts/open-sans-700.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Noto Sans';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('../fonts/noto-sans-400.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Noto Sans';
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-    src: url('../fonts/noto-sans-600.ttf') format('truetype');
-}
-
-@font-face {
-    font-family: 'Noto Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('../fonts/noto-sans-700.ttf') format('truetype');
+    src: url('../fonts/open-sans-700.woff2') format('woff2');
 }
 
 /* slight browser overrides */
 html {
     scroll-behavior: smooth;
+}
+
+/* keeps the sticky header from covering whatever a nav link, the skip link, or keyboard focus scrolls to.
+   it goes on the page content rather than on html (as scroll-padding), because that would count the header's own controls as covered too, and the page would jump whenever one of them got focus */
+main, main *, footer, footer * {
+    scroll-margin-top: 80px;
 }
 
 html, body {
@@ -68,7 +50,7 @@ html, body {
 }
 
 :focus-visible {
-    outline: 3px solid #4c9ffe;
+    outline: 3px solid var(--focus-ring);
     outline-offset: 4px;
     border-radius: 5px;
 }
@@ -79,6 +61,12 @@ html, body {
     --text: #1f2937;
     --card: #ffffff;
     --accent: #1e3a8a;
+
+    /* fill behind white text (View More, active nav link); dark mode needs a deeper blue than --accent to reach 4.5:1 */
+    --accent-fill: #1e3a8a;
+
+    /* focus ring needs 3:1 against the page background in both themes */
+    --focus-ring: #1e3a8a;
 
     --border: #e5e7eb;
     --nav-bg: #f3f4f6;
@@ -98,6 +86,8 @@ html, body {
     --text: #e5e7eb;
     --card: #1e1e1e;
     --accent: #3b82f6;
+    --accent-fill: #2563eb;
+    --focus-ring: #4c9ffe;
 
     --border: #334155;
     --nav-bg: #121212;
@@ -120,7 +110,7 @@ body {
     background-color: var(--bg);
     color: var(--text);
     line-height: 1.6;
-    font-family: 'Open Sans', 'Noto Sans', Helvetica, sans-serif;
+    font-family: 'Open Sans', Helvetica, sans-serif;
 }
 
 section:nth-of-type(even) {
@@ -137,7 +127,8 @@ img {
     transition: transform 0.2s ease;
 }
 
-img:hover:not(#modal-img):not(#theme-icon) {
+/* :where() adds no specificity, so the hover rules written for the tools row, modal logos, and project cards win over this default */
+img:where(:not(#modal-img, #theme-icon)):hover {
     transform: scale(1.1) translateY(-5px);
     opacity: 0.85;
 }
@@ -150,15 +141,16 @@ button {
     color: inherit;
 }
 
+/* appears over the header bar, where its focus ring stands out; lower down, over the hero photo, the ring blended in */
 .skip-link {
     position: absolute;
-    top: 65px;
+    top: 8px;
     left: 1rem;
 
     transform: translateY(-120%);
     opacity: 0;
 
-    background: #1e3a8a;
+    background: var(--accent-fill);
     color: white;
     padding: 0.5rem 1rem;
     border-radius: 4px;
@@ -204,7 +196,8 @@ body, header, .modal-content, .project-card {
     top: 0; left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.25);
+    /* dark enough to keep the white text readable where it crosses the bright railings and clouds */
+    background: rgba(0,0,0,0.4);
     z-index: 0;
 }
 
@@ -213,9 +206,19 @@ body, header, .modal-content, .project-card {
     z-index: 1;
 }
 
-#intro h1, #intro h2, #intro h3 {
+#intro h1, #intro .hero-subtitle, #intro .hero-tagline {
     color: white;
     margin: 8px 0;
+}
+
+#intro .hero-subtitle {
+    font-size: 1.5em;
+    font-weight: 700;
+}
+
+#intro .hero-tagline {
+    font-size: 1.17em;
+    font-weight: 700;
 }
 
 /* general spacing */
@@ -250,6 +253,8 @@ footer img {
 
 /* scroll to top */
 #top-arrow {
+    z-index: 900;
+
     /* sticky */
     position: fixed;
     bottom: 24px;
@@ -270,13 +275,24 @@ footer img {
     color: white;
     border-radius: 50%;
 
-    /* visibility */
     opacity: 0;
-    pointer-events: none;
+    visibility: hidden;
 
     /* shading */
     box-shadow: 0 6px 18px rgba(0,0,0,0.1);
-    transition: opacity 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#top-arrow.visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s linear 0s, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* never hide it while it has keyboard focus (pressing Home while on it, say), or focus would drop back to the top of the page */
+#top-arrow:focus-visible {
+    opacity: 1;
+    visibility: visible;
 }
 
 #top-arrow:hover {

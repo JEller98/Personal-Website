@@ -3,9 +3,5 @@
 2) Integrate light analytics-gathering (pageviews, average session duration, external links clicked)
 
 # Future improvements:
-1) Port codebase over to React for dynamic reading of projects
-2) TypeScript migration?
-3) Look into more responsive styling; test with smaller screens
-
-Huy insights:
-Explain the work projects on the site too.
+1) TypeScript migration?
+2) Look into more responsive styling; test with smaller screens

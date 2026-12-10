@@ -2,10 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="The portfolio of Jared Eller, a software engineer who focuses on infrastructure and DevOps, and who builds accessible, well-tested websites.">
     <title>Jared Eller | Software Engineer</title>
-    
+    <link rel = "canonical" href = "https://www.jaredeller.dev/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.jaredeller.dev/">
+    <meta property="og:title" content="Jared Eller | Software Engineer">
+    <meta property="og:description" content="The portfolio of Jared Eller, a software engineer who focuses on infrastructure and DevOps, and who builds accessible, well-tested websites.">
+    <meta property="og:image" content="https://www.jaredeller.dev/img/project_imgs/modal_imgs/website.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Jared Eller, Software Engineer, over a photo of a walkway">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script src = "script/themeInit.js"></script>
+
     <link rel = "stylesheet" href = "style/base.css">
     <link rel = "stylesheet" href = "style/nav.css">
     <link rel = "stylesheet" href = "style/experience.css">
@@ -20,8 +35,6 @@
     <link rel = "icon" type = "image/png" sizes = "16x16" href = "img/favicon/favicon-16x16.png">
     <link rel = "apple-touch-icon" sizes = "180x180" href = "img/favicon/apple-touch-icon.png">
     <link rel = "icon" href = "img/favicon/favicon.ico">
-
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'">
 </head>
 
 <body>
@@ -51,16 +64,15 @@
         <section id= "intro">
             <div class = "container">
                 <h1>Jared Eller</h1>
-                <h2>Software Engineer</h2>
-                <h3>I value simplicity and understanding systems from top to bottom.</h3>
+                <p class = "hero-subtitle">Software Engineer</p>
+                <p class = "hero-tagline">I value simplicity and understanding systems from top to bottom.</p>
             </div>
         </section>
 
         <section id = "about">
             <div class = "container">
                 <h2>About Me</h2>
-                <!-- put an image of yourself here; find one that looks as professional as you can manage-->
-                <p>Hi there! I'm Jared, and I'm a software engineer with a strong interest in building reliable, well-structured systems, especially the automation that keeps them running. I graduated Magna Cum Laude from <a href = "https://www.greenriver.edu/" target = "_blank" rel = "noopener noreferrer">Green River College</a> with a B.S. in <a href = "https://greenriver.edu/students/academics/areas-of-interest/bachelor-of-applied-science/bachelors-in-software-development/index.html" target = "_blank" rel = "noopener noreferrer">Software Development</a>, where I focused on developing practical web applications.</p>
+                <p>Hi there! I'm Jared, and I'm a software engineer with a strong interest in building reliable, well-structured systems, especially the automation that keeps them running. I graduated Magna Cum Laude from <a href = "https://www.greenriver.edu/" target = "_blank" rel = "noopener noreferrer">Green River College</a> with a BAS in <a href = "https://greenriver.edu/students/academics/areas-of-interest/bachelor-of-applied-science/bachelors-in-software-development/index.html" target = "_blank" rel = "noopener noreferrer">Software Development</a>, where I focused on developing practical web applications.</p>
             
                 <p>Since graduating, my work has shifted towards infrastructure and DevOps, and most of it lives in the Photography Portfolio Site project below. Next up is a homelab where I'll self-host my CI runners and monitoring (and probably break a few things along the way).</p>
 
@@ -166,7 +178,7 @@
                     
                     <!-- backend row -->
                     <ul class = "logo-row">
-                        <li><img src = "img/tech_logos/express.svg" alt = "Express.js Logo" title = "Express.js"></li>
+                        <li><img src = "img/tech_logos/express.svg" class = "invertible" alt = "Express.js Logo" title = "Express.js"></li>
                         <li><img src = "img/tech_logos/java.svg" alt = "Java Logo" title = "Java"></li>
                         <li><img src = "img/tech_logos/python.svg" alt = "Python Logo" title = "Python"></li>
                     </ul>
@@ -192,41 +204,40 @@
         <section id = "cards">
             <div class = "container">
                 <h2>Projects</h2>
-
                 <div class = "project-grid">
                     <button class = "project-card" data-project = "photo_site" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open Photography Portfolio Site project details">
-                        <img src = "img/project_imgs/card_imgs/photosite.jpg" alt = "An image of a woman holding a phone over her eyes.">
-                        <div class = "project-overlay">
-                            <h3>Photography Portfolio Site</h3>
-                        </div>
+                        <img src = "img/project_imgs/card_imgs/photosite.jpg" alt = "">
+                        <span class = "project-overlay">
+                            <span class = "project-title">Photography Portfolio Site</span>
+                        </span>
                     </button>
 
-                    <button class = "project-card" data-project = "habitflow" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open Habitflow project details">
-                        <img src = "img/project_imgs/card_imgs/habitflow-logo.svg" alt = "An image of a project's logo, a series of squares arranged in a 2 by 2 grid.">
-                        <div class = "project-overlay">
-                            <h3>Habitflow</h3>
-                        </div>
+                    <button class = "project-card" data-project = "habitflow" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open HabitFlow project details">
+                        <img src = "img/project_imgs/card_imgs/habitflow-logo.svg" alt = "">
+                        <span class = "project-overlay">
+                            <span class = "project-title">HabitFlow</span>
+                        </span>
                     </button>
 
                     <button class = "project-card" data-project = "website" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open Personal Website project details">
-                        <img src = "img/other/walkway.jpg" alt = "A photograph of a walkway angled upwards.">
-                        <div class = "project-overlay">
-                            <h3>Personal Website</h3>
-                        </div>
+                        <img src = "img/other/walkway.jpg" alt = "">
+                        <span class = "project-overlay">
+                            <span class = "project-title">Personal Website</span>
+                        </span>
                     </button>
 
                     <button class = "project-card" data-project = "grcnn" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open Green River College Nursing Nucleus project details">
-                        <img src = "img/project_imgs/card_imgs/grcnp.jpg" alt = "An image of a nursing website.">
-                        <div class = "project-overlay">
-                            <h3>Green River College Nursing Nucleus</h3>
-                        </div>
+                        <img src = "img/project_imgs/card_imgs/grcnp.png" alt = "">
+                        <span class = "project-overlay">
+                            <span class = "project-title">Green River College Nursing Nucleus</span>
+                        </span>
                     </button>
 
-                    <button class = "project-card" data-project = "library_project" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open Holman Library Project details">
-                        <img src = "img/project_imgs/card_imgs/data.jpg" alt = "An image of a graph of data.">
-                        <div class = "project-overlay">
-                            <h3>Holman Library Project</h3>
-                        </div>
+                    <button class = "project-card" data-project = "library_project" aria-haspopup = "dialog" aria-controls = "project-modal" aria-label = "Open Holman Library Data Dashboard project details">
+                        <img src = "img/project_imgs/card_imgs/data.jpg" alt = "">
+                        <span class = "project-overlay">
+                            <span class = "project-title">Holman Library Data Dashboard</span>
+                        </span>
                     </button>
                 </div>
 
@@ -262,7 +273,7 @@
     </footer>
 
     <!-- scroll to top -->
-    <a href = "#intro" id = "top-arrow" aria-label = "Back to top" aria-hidden = "true">
+    <a href = "#intro" id = "top-arrow" aria-label = "Back to top">
         <svg width= "20" height= "20" viewBox= "0 0 24 24" fill= "none" stroke= "currentColor" stroke-width= "2" stroke-linecap= "round" stroke-linejoin= "round">
             <polyline points= "18 15 12 9 6 15"></polyline>
         </svg>

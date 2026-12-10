@@ -1,31 +1,82 @@
 //navbar
-const sections = document.querySelectorAll("section");
 const navContainer = document.querySelector(".nav-links");
 const navLinks = document.querySelectorAll(".nav-links a");
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const id = entry.target.getAttribute("id");
+const navTargets = [...document.querySelectorAll("main > section, #links")];
+const introSection = document.getElementById("intro");
+const contactLinks = document.getElementById("links");
 
-            navLinks.forEach(link => {
-                link.classList.remove("active");
-            });
+//just under the sticky header (nav links land sections at 80px; see scroll-margin-top in base.css)
+const READING_LINE = 84;
 
-            const activeLink = document.querySelector(`.nav-links a[href = "#${id}"]`);
+function setActiveLink(id) {
+    navLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+    });
+}
 
-            if (activeLink) {
-                activeLink.classList.add("active");
-            }
+//true when the page sits where a link to the target takes it: the target's top 80px under the header, or the end of the page if it can't scroll that far
+function isWhereLinkLands(target) {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const spot = Math.min(Math.max(window.scrollY + target.getBoundingClientRect().top - margin, 0), maxScroll);
+
+    return Math.abs(spot - window.scrollY) < 2;
+}
+
+function findCurrentSection() {
+    const viewHeight = window.innerHeight;
+    const maxScroll = document.documentElement.scrollHeight - viewHeight;
+
+    //a link you followed (a nav link, a shared link like jaredeller.dev/#cards, or the back button) stays lit while the page is still where it took you.
+    //on a tall screen, several links end at the very bottom of the page, and this keeps the one you clicked
+    const linked = navTargets.find(target => `#${target.id}` === window.location.hash);
+
+    if (linked && isWhereLinkLands(linked)) {
+        return linked;
+    }
+
+    //the contact links are in the footer, which can't scroll up to the header, so Contact is lit at the very bottom of the page
+    if (maxScroll > 0 && window.scrollY >= maxScroll - 1) {
+        return contactLinks;
+    }
+
+    //otherwise it's the last section whose top has scrolled up past the reading line.
+    //the line moves down the window as the page scrolls, slowly at first (squared), so the sections near the end that can't scroll up to the header still get a turn
+    const progress = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
+    const line = READING_LINE + (viewHeight - READING_LINE) * progress ** 2;
+
+    let current = introSection;
+
+    navTargets.forEach(target => {
+        if (target !== contactLinks && target.getBoundingClientRect().top <= line) {
+            current = target;
         }
     });
-},
-{
-    threshold : 0.3,
-    rootMargin: "-80px 0px -40% 0px"
-});
 
-sections.forEach(section => observer.observe(section));
+    //the intro is short, so on a phone About fills most of the screen long before its top reaches the line; About takes over once the middle of the intro has passed the line
+    if (current === introSection) {
+        const intro = introSection.getBoundingClientRect();
+
+        if ((intro.top + intro.bottom) / 2 < line) {
+            current = document.getElementById("about");
+        }
+    }
+
+    return current;
+}
+
+function updateActiveLink() {
+    setActiveLink(findCurrentSection().id);
+}
+
+//scrolling, resizing, the page changing height (View More opening up the project grid) and a new #section in the address bar can each change the current section
+window.addEventListener("scroll", updateActiveLink, { passive: true });
+window.addEventListener("resize", updateActiveLink);
+window.addEventListener("hashchange", updateActiveLink);
+new ResizeObserver(updateActiveLink).observe(document.body);
+
+updateActiveLink();
 
 //hamburger menu for touchscreens
 const navHeader = document.querySelector(".nav-header");
@@ -103,10 +154,36 @@ document.addEventListener("click", e => {
     }
 });
 
-//light/dark mode
+//must match the hamburger media query in alternative.css; if the window grows past it with the menu open (resizing, zooming out), close the menu so its focus trap goes with it
+const hamburgerQuery = window.matchMedia("(max-width: 1200px), (hover: none) and (pointer: coarse)");
+
+hamburgerQuery.addEventListener("change", e => {
+    if (!e.matches && navContainer.classList.contains("open")) {
+        closeNav();
+    }
+});
+
+//light/dark mode; theme-init.js has already applied the starting theme
 const toggle = document.getElementById("theme-toggle");
 const icon = document.getElementById("theme-icon");
 const root = document.documentElement;
+
+//browser privacy settings can block storage, so reading or saving the theme must never throw
+function readSavedTheme() {
+    try {
+        return localStorage.getItem("theme");
+    } catch {
+        return null;
+    }
+}
+
+function saveTheme(theme) {
+    try {
+        localStorage.setItem("theme", theme);
+    } catch {
+        //the toggle still works; the choice just won't be remembered
+    }
+}
 
 function updateIcon() {
     if (root.classList.contains("dark-mode")) {
@@ -121,21 +198,19 @@ function updateIcon() {
     }
 }
 
-const savedTheme = localStorage.getItem("theme");
-if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-    root.classList.add("dark-mode");
-}
-
 toggle.addEventListener("click", () => {
     root.classList.toggle("dark-mode");
+    saveTheme(root.classList.contains("dark-mode") ? "dark" : "light");
+    updateIcon();
+});
 
-    if(root.classList.contains("dark-mode")) {
-        localStorage.setItem("theme", "dark");
-    }
-    else {
-        localStorage.setItem("theme", "light");
+//follow OS theme changes while the page is open, unless the visitor has picked a theme on this site
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    if (readSavedTheme()) {
+        return;
     }
 
+    root.classList.toggle("dark-mode", e.matches);
     updateIcon();
 });
 

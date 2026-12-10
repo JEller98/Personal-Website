@@ -44,7 +44,11 @@
     transition: opacity 0.3s ease;
 }
 
-.project-overlay h3 {
+/* a span so it carries the h3 styling it used to get from the browser */
+.project-title {
+    display: block;
+    margin: 1em 0;
+    font-weight: 700;
     color: white;
     font-size: 1.3rem;
     text-align: center;
@@ -69,7 +73,7 @@
     display: block;
     padding: 0.6rem 1.2rem;
     border-radius: 6px;
-    background: var(--accent);
+    background: var(--accent-fill);
     color: white;
     cursor: pointer;
 }
@@ -144,6 +148,16 @@
     transform: translateY(-3px);
 }
 
+/* logos with a separate dark-mode file ("imgDark" in data.json); only the copy that matches the theme shows */
+.modal-tools-row img.dark-theme-only,
+.dark-mode .modal-tools-row img.light-theme-only {
+    display: none;
+}
+
+.dark-mode .modal-tools-row img.dark-theme-only {
+    display: block;
+}
+
 .modal-links {
     display: flex;
     gap: 16px;
@@ -155,6 +169,10 @@
     max-width: 50px;
     height: auto;
     display: block;
+
+    /* undoes the screenshot's margins from .modal-content img, which pushed the icon out of its link and half out of the link's focus ring */
+    margin: 0;
+
     transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
@@ -177,4 +195,9 @@
 .close-btn:hover, .close-btn:focus-visible {
     opacity: 0.85;
     scale: 1.1;
+}
+
+/* the button sits against the modal's top edge, which cut off the top and right of a ring drawn outside it, so its ring goes inside instead */
+.close-btn:focus-visible {
+    outline-offset: -6px;
 }
