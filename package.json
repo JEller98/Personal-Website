@@ -1,0 +1,21 @@
+{
+  "name": "website",
+  "version": "12-2026",
+  "description": "guh",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JEller98/Personal-Website.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/JEller98/Personal-Website/issues"
+  },
+  "homepage": "https://github.com/JEller98/Personal-Website#readme"
+}
