@@ -1,0 +1,65 @@
+#this workflow audits the links used on the site
+#as well as verifying the copyright date is still current
+#the copyright date verification is due to GitHub pausing
+#automated workflow runs after 60 days of inactivity
+
+name: audit
+
+on:
+  #Wednesdays and Saturdays at 1:27 AM (PST/PDT)
+  schedule:
+    - cron: "27  1 * * 3"
+    #West Coast Best Coast
+      timezone: "America/Los_Angeles"
+    - cron: "27 1 * * 6"
+      timezone: "America/Los_Angeles"
+  workflow_dispatch: 
+
+permissions:
+  contents: read
+
+jobs:
+  #this job runs lychee to verify all outgoing links work
+  weekly_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      #3rd-party action, pin to a SHA. Always.
+      - name: Run lychee audit
+        uses: lycheeverse/lychee-action@649b0e4890508ea3e11ea6b3ee35ce899a25afd5 #v2.9.0
+
+      #TODO: capture result of lychee audit, ping watchdog accordingly
+
+  #this job verifies that the copyright year found in the footer is correct
+  #definitely redundant to run it every week, but this is my workaround for GitHub's limitations
+  annual_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.jobs
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: "npm"
+      
+      - name: Install dependencies
+        run: npm ci
+
+      #commented out until actual method is determined
+      # - name: Run annual audit
+        # run: 
