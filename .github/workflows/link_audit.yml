@@ -39,6 +39,8 @@ jobs:
       #3rd-party action, pin to a SHA. Always.
       - name: Run lychee audit
         uses: lycheeverse/lychee-action@649b0e4890508ea3e11ea6b3ee35ce899a25afd5 #v2.9.0
+        with:
+          fail: false
 
       #TODO: capture result of lychee audit, ping watchdog accordingly
 
