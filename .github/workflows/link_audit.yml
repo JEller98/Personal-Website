@@ -27,22 +27,39 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "26.x"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
       #3rd-party action, pin to a SHA. Always.
       - name: Run lychee audit
-        uses: lycheeverse/lychee-action@649b0e4890508ea3e11ea6b3ee35ce899a25afd5 #v2.9.0
-        with:
+        #ID is needed to grab the step's exit code later
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 #v2.9.0
+        with: 
+          #>- is a folded block, allowing multiple commands on separate lines 
+          #that'll get folded into one at runtime
+
+          #no progress bar; worthless in CI environments
+          #don't bother with the LinkedIn link
+          #100-103, 200-family, and 429 status codes are fine
+          #scan the page + the data file
+          args: >-
+            --no-progress
+            --exclude '^https?://([a-z0-9-]+\.)?linkedin\.com/'
+            --accept '100..=103,200..=299,429'
+            index.html data/data.json
+          #don't fail if the audit fails, since failing the job exits instantly
           fail: false
 
-      #TODO: capture result of lychee audit, ping watchdog accordingly
+      - name: Ping watchdog
+        if: ${{ !cancelled() }}
+        env:
+          PING_URL: ${{ secrets.HEALTHCHECK_URL }}
+          EXIT_CODE: ${{ steps.lychee.outputs.exit_code || 1}}
+        #-o /dev/null here drops the response body
+        run: curl -fsS -m 10 --retry 5 -o /dev/null "$PING_URL/$EXIT_CODE"
+      
+      #use the captured exit code to quit properly
+      - name: Exit job
+        if: ${{ steps.lychee.outputs.exit_code != '0' }}
+        run: exit 1
 
   #this job verifies that the copyright year found in the footer is correct
   #definitely redundant to run it every week, but this is my workaround for GitHub's limitations
@@ -52,15 +69,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-
-      - name: Set up Node.jobs
-        uses: actions/setup-node@v7
-        with:
-          node-version: "26.x"
-          cache: "npm"
-      
-      - name: Install dependencies
-        run: npm ci
 
       #commented out until actual method is determined
       # - name: Run annual audit
