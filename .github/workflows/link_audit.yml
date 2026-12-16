@@ -2,6 +2,7 @@
 #as well as verifying the copyright date is still current
 #the copyright date verification is due to GitHub pausing
 #automated workflow runs after 60 days of inactivity
+#if not for GitHub's rule, the annual audit would be its own workflow
 
 name: audit
 
@@ -53,8 +54,7 @@ jobs:
         env:
           PING_URL: ${{ secrets.HEALTHCHECK_URL }}
           EXIT_CODE: ${{ steps.lychee.outputs.exit_code || 1}}
-        #-o /dev/null here drops the response body
-        run: curl -fsS -m 10 --retry 5 -o /dev/null "$PING_URL/$EXIT_CODE"
+        run: curl -fsS -m 10 --retry 5 "$PING_URL/$EXIT_CODE"
       
       #use the captured exit code to quit properly
       - name: Exit job
@@ -70,6 +70,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      #commented out until actual method is determined
-      # - name: Run annual audit
-        # run: 
+      - name: Run annual audit
+        #date +%Y prints the year, the "year" variable captures it
+        #grep -q activates quiet mode, so nothing gets printed while
+        #the code greps for the copyright text in the footer
+        #the special echo stuff tells GitHub to turn the line
+        #into a red annotation on the run summary page, linked specifically
+        #to index.html.
+        #If the wording for the copyright ever gets changed, this will also fail
+        run: |
+          year=$(TZ=America/Los_Angeles date +%Y)
+          if ! grep -q "© Jared Eller $year" index.html; then
+            echo "::error file=index.html::The footer's © year isn't current"
+            exit 1
+          fi
