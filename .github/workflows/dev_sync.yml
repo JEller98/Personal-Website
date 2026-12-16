@@ -1,0 +1,37 @@
+#this workflow pulls the dev branch back in sync with the main branch
+#this is to prevent drift introduced by merge commits and Dependabot updates
+name: dev_sync
+
+on:
+  push: 
+    branches:
+    - main
+
+  workflow_dispatch: 
+
+concurrency:
+  group: ${{github.workflow}}-${{github.ref}}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    #this grants permission to the GitHub token to update the dev branch
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+
+      #grab full commit history instead of just the triggering commit
+      - name: Check out code
+        uses: actions/checkout@v7
+        with: 
+          fetch-depth: 0
+
+      #this won't trigger infinite loops because GitHub tokens don't trigger workflows
+      - name: Sync dev branch with main
+        #the -B flag means "create or reset this local branch to point at that ref"
+        #in essence, making the local `dev` match `origin/dev`
+        
+        #dev:dev bit at the end isn't needed but being explicit hurts no one
+        run: git checkout -B dev origin/dev && git merge --ff-only origin/main && git push origin dev:dev

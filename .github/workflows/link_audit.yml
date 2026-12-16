@@ -1,0 +1,86 @@
+#this workflow audits the links used on the site
+#as well as verifying the copyright date is still current
+#the copyright date verification is due to GitHub pausing
+#automated workflow runs after 60 days of inactivity
+#if not for GitHub's rule, the annual audit would be its own workflow
+
+name: audit
+
+on:
+  #Wednesdays and Saturdays at 1:27 AM (PST/PDT)
+  schedule:
+    - cron: "27  1 * * 3"
+    #West Coast Best Coast
+      timezone: "America/Los_Angeles"
+    - cron: "27 1 * * 6"
+      timezone: "America/Los_Angeles"
+  workflow_dispatch: 
+
+permissions:
+  contents: read
+
+jobs:
+  #this job runs lychee to verify all outgoing links work
+  weekly_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      #3rd-party action, pin to a SHA. Always.
+      - name: Run lychee audit
+        #ID is needed to grab the step's exit code later
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 #v2.9.0
+        with: 
+          #>- is a folded block, allowing multiple commands on separate lines 
+          #that'll get folded into one at runtime
+
+          #no progress bar; worthless in CI environments
+          #don't bother with the LinkedIn link
+          #100-103, 200-family, and 429 status codes are fine
+          #scan the page + the data file
+          args: >-
+            --no-progress
+            --exclude '^https?://([a-z0-9-]+\.)?linkedin\.com/'
+            --accept '100..=103,200..=299,429'
+            index.html data/data.json
+          #don't fail if the audit fails, since failing the job exits instantly
+          fail: false
+
+      - name: Ping watchdog
+        if: ${{ !cancelled() }}
+        env:
+          PING_URL: ${{ secrets.HEALTHCHECK_URL }}
+          EXIT_CODE: ${{ steps.lychee.outputs.exit_code || 1}}
+        run: curl -fsS -m 10 --retry 5 "$PING_URL/$EXIT_CODE"
+      
+      #use the captured exit code to quit properly
+      - name: Exit job
+        if: ${{ steps.lychee.outputs.exit_code != '0' }}
+        run: exit 1
+
+  #this job verifies that the copyright year found in the footer is correct
+  #definitely redundant to run it every week, but this is my workaround for GitHub's limitations
+  annual_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run annual audit
+        #date +%Y prints the year, the "year" variable captures it
+        #grep -q activates quiet mode, so nothing gets printed while
+        #the code greps for the copyright text in the footer
+        #the special echo stuff tells GitHub to turn the line
+        #into a red annotation on the run summary page, linked specifically
+        #to index.html.
+        #If the wording for the copyright ever gets changed, this will also fail
+        run: |
+          year=$(TZ=America/Los_Angeles date +%Y)
+          if ! grep -q "© Jared Eller $year" index.html; then
+            echo "::error file=index.html::The footer's © year isn't current"
+            exit 1
+          fi
