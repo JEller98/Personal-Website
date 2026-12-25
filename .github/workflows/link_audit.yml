@@ -38,12 +38,13 @@ jobs:
           #that'll get folded into one at runtime
 
           #no progress bar; worthless in CI environments
-          #don't bother with the LinkedIn link
+          #don't bother with the LinkedIn or REI links, both don't play nice
           #100-103, 200-family, and 429 status codes are fine
           #scan the page + the data file
           args: >-
             --no-progress
             --exclude '^https?://([a-z0-9-]+\.)?linkedin\.com/'
+            --exclude 'https://www.rei.com'
             --accept '100..=103,200..=299,429'
             index.html data/data.json
           #don't fail if the audit fails, since failing the job exits instantly
