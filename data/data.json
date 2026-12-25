@@ -87,15 +87,6 @@
                 {"img": "img/tech_logos/javascript.svg", "alt": "JavaScript"},
                 {"img": "img/tech_logos/chartjs.svg", "alt": "Chart.js"},
                 {"img": "img/tech_logos/git.svg", "alt": "Git"}
-            ],
-            "links": [
-                {
-                    "href": "https://github.com/JEller98/habit-tracker",
-                    "img": "img/other/GitHub_Invertocat_Black.png",
-                    "alt": "Visit the HabitFlow GitHub repository",
-                    "title": "Check out the Git repository!",
-                    "class": "invertible"
-                }
             ]
         }
     }
